@@ -7,7 +7,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--neon);outline-offse
 @keyframes run{to{translate:-50% 0}}
 @keyframes hop{0%,100%{translate:0 0;scale:1.04 .95}50%{translate:0 -26px;scale:.98 1.03}}
 @keyframes strike{0%,12%,18%,34%,40%{opacity:0}10%,14%,30%,36%,100%{opacity:1}}
-@keyframes spin{to{rotate:1 1 0 360deg}}
+@keyframes turn{from{rotate:y 34deg}to{rotate:y 394deg}}
 .nm{display:block}
 .go:hover .nm,.go:focus-visible .nm{animation:tear .42s steps(1) 1;text-shadow:-5px 0 #FF2BD6,5px 0 #19E3FF}
 .go .gh{transition:transform .35s cubic-bezier(.2,1.4,.4,1)}.go:hover{--g:1.9}

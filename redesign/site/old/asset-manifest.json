@@ -1,0 +1,40 @@
+{
+  "files": {
+    "main.css": "/old/static/css/main.b1c6a46a.chunk.css",
+    "main.js": "/old/static/js/main.4b8a38b4.chunk.js",
+    "main.js.map": "/old/static/js/main.4b8a38b4.chunk.js.map",
+    "runtime-main.js": "/old/static/js/runtime-main.349af570.js",
+    "runtime-main.js.map": "/old/static/js/runtime-main.349af570.js.map",
+    "static/js/2.a8279fad.chunk.js": "/old/static/js/2.a8279fad.chunk.js",
+    "static/js/2.a8279fad.chunk.js.map": "/old/static/js/2.a8279fad.chunk.js.map",
+    "static/js/3.cac57454.chunk.js": "/old/static/js/3.cac57454.chunk.js",
+    "static/js/3.cac57454.chunk.js.map": "/old/static/js/3.cac57454.chunk.js.map",
+    "index.html": "/old/index.html",
+    "static/css/main.b1c6a46a.chunk.css.map": "/old/static/css/main.b1c6a46a.chunk.css.map",
+    "static/js/2.a8279fad.chunk.js.LICENSE.txt": "/old/static/js/2.a8279fad.chunk.js.LICENSE.txt",
+    "static/media/avatar_1.44893391.png": "/old/static/media/avatar_1.44893391.png",
+    "static/media/avatar_10_1.bc7bbf09.png": "/old/static/media/avatar_10_1.bc7bbf09.png",
+    "static/media/avatar_10_2.54a9562a.png": "/old/static/media/avatar_10_2.54a9562a.png",
+    "static/media/avatar_1_2.855005fb.png": "/old/static/media/avatar_1_2.855005fb.png",
+    "static/media/avatar_2.8b4ba1b3.png": "/old/static/media/avatar_2.8b4ba1b3.png",
+    "static/media/avatar_2_1.c36ad7fc.png": "/old/static/media/avatar_2_1.c36ad7fc.png",
+    "static/media/avatar_3.81ea699e.png": "/old/static/media/avatar_3.81ea699e.png",
+    "static/media/avatar_3_1.caffdf08.png": "/old/static/media/avatar_3_1.caffdf08.png",
+    "static/media/avatar_4.3c53126b.png": "/old/static/media/avatar_4.3c53126b.png",
+    "static/media/avatar_4_1.1fe1f9a0.png": "/old/static/media/avatar_4_1.1fe1f9a0.png",
+    "static/media/avatar_5.744ce04e.png": "/old/static/media/avatar_5.744ce04e.png",
+    "static/media/avatar_5_1.9c240c8e.png": "/old/static/media/avatar_5_1.9c240c8e.png",
+    "static/media/avatar_6_1.5b5dcbcd.png": "/old/static/media/avatar_6_1.5b5dcbcd.png",
+    "static/media/avatar_6_2.02548bf0.png": "/old/static/media/avatar_6_2.02548bf0.png",
+    "static/media/avatar_7_1.dd6d29fe.png": "/old/static/media/avatar_7_1.dd6d29fe.png",
+    "static/media/avatar_7_2.b5452d59.png": "/old/static/media/avatar_7_2.b5452d59.png",
+    "static/media/avatar_8_1.2d14eec7.png": "/old/static/media/avatar_8_1.2d14eec7.png",
+    "static/media/avatar_8_2.465d33c9.png": "/old/static/media/avatar_8_2.465d33c9.png"
+  },
+  "entrypoints": [
+    "static/js/runtime-main.349af570.js",
+    "static/js/2.a8279fad.chunk.js",
+    "static/css/main.b1c6a46a.chunk.css",
+    "static/js/main.4b8a38b4.chunk.js"
+  ]
+}
