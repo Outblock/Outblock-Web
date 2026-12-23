@@ -7,7 +7,7 @@ mat3 rot(vec3 a, float t){ a=normalize(a); float c=cos(t),q=sin(t),k=1.-c;
  return mat3(c+a.x*a.x*k,a.y*a.x*k+a.z*q,a.z*a.x*k-a.y*q, a.x*a.y*k-a.z*q,c+a.y*a.y*k,a.z*a.y*k+a.x*q, a.x*a.z*k+a.y*q,a.y*a.z*k-a.x*q,c+a.z*a.z*k); }
 void main(){
  lp=p; ln=n;
- if(K>1.5){ float z=-7.+s.x*8.2, q=7.-z; vec2 h=vec2(s.y*2.-1.,mix(V.x,1.15,fract(s.z+T*(.006+.012*s.w))));
+ if(K>1.5){ float z=-7.+s.x*8.2, q=7.-z; vec2 h=vec2(mix(.22,1.,s.y),mix(V.x,1.15,fract(s.z+T*(.006+.012*s.w))));
   M=rot(s.wyz-.5+.01,T*(.15+s.x*.3)+s.y*9.); e=.12+.3*s.w; wp=M*(p*(.035+.075*s.w*s.w)); wp.z+=z;
   gl_Position=vec4(h*q+wp.xy*7.*S,(q*21.-40.)/19.,q); return; }
  if(K>.5){ M=R; e=.8; wp=M*(p*.62); float q=7.-wp.z; gl_Position=vec4(C*q+wp.xy*7.*S,(q*21.-40.)/19.,q); return; }
@@ -65,15 +65,15 @@ void main(){ vec2 q=u; float k=floor(T*13.), rows=mix(9.,46.,h(vec2(k,3.))), y=f
   vec3 s=max(at(m,a+.0012,1.+d*3.6)-base,0.)*.62+glow(m)*.9;
   c+=s*puddle*exp(-d*1.15)*F*smoothstep(0.,.05,d); }
  float st=mix(.3,1.,F), as=float(textureSize(X,0).x)/float(textureSize(X,0).y);
- for(int i=0;i<30;i++){ float n=float(i), tk=floor(T*(5.+mod(n,5.)*2.6)+n*.37); vec2 id=vec2(n*3.1+1.7,mod(tk,997.)*1.9+n);
+ for(int i=0;i<13;i++){ float n=float(i), tk=floor(T*(5.+mod(n,5.)*2.6)+n*.37); vec2 id=vec2(n*3.1+1.7,mod(tk,997.)*1.9+n);
   if(h(id+9.)>.62) continue;
   vec2 o=vec2(h(id),h(id+2.3)), sz=mod(n,3.)<1.?vec2(.004+.012*h(id+4.),(.004+.012*h(id+4.))*as):vec2(.012+.1*h(id+5.)*h(id+6.),.0022+.0075*h(id+7.));
   vec2 e=step(o,u)*step(u,o+sz); vec3 k=pal(h(id+8.)); float al=e.x*e.y*(.10+.42*h(id+11.))*st; c=mix(c,max(k,0.),k.x<0.?al*.8:al); }
- float ln=h(vec2(floor(gl_FragCoord.y/2.),floor(T*18.))); c+=vec3(.9,1.,.92)*step(.965,ln)*.045*st;
- c+=(h(gl_FragCoord.xy+fract(T)*61.)-.5)*.06; c*=1.-.035*step(.5,fract(gl_FragCoord.y/4.));
+ float ln=h(vec2(floor(gl_FragCoord.y/2.),floor(T*18.))); c+=vec3(.9,1.,.92)*step(.965,ln)*.028*st;
+ c+=(h(gl_FragCoord.xy+fract(T)*61.)-.5)*.04; c*=1.-.035*step(.5,fract(gl_FragCoord.y/4.));
  O=vec4(mix(base,c,smoothstep(0.,mix(.16,.05,F),u.y)),1.); }`;
 const BM = ['M0 0H196C254 0 294 37 294 91C294 146 254 181 196 181H59V370H0V0ZM59 59H194C219 59 234 72 234 92C234 102 232 110 227 116L136.5 181 59 134.45Z', 'M0 99 136.5 181 227 116C241 123 262 139 276.5 149C299 164 315 177 325 202C343.5 251 332 311.5 289.5 345C264.5 364.5 238 370 198 370L198 308C200 307 214 308 218 308C228.3 307.6 239 304.7 247.6 298.8C271.2 282.7 280.2 247.1 264.7 222.5C258.5 212.6 248.1 206.7 238.5 200.7C234.9 198.4 231.4 195.5 227.5 194L136.5 259 0 177Z'];
-const GLOW = [[0.18, 0.88, 0.48], [0.83, 1, 0.12], [1, 0.29, 0.2]];
+const GLOW = [[0, 0.94, 0.55], [0.83, 1, 0.12], [1, 0.29, 0.2]];
 const WORDS = [['CRYPTO', '#3FFF00'], ['DANCING', '#FF2BD6'], ['TAXED', '#FFE600'], ['WEIRD', '#19E3FF']];
 class Outblock {
   constructor(props) {
@@ -223,8 +223,7 @@ class Outblock {
     const cubes = gl.createVertexArray(); gl.bindVertexArray(cubes); buf(box); attr(0, 3, 6, 0, 0); attr(1, 3, 6, 3, 0); buf(inst); attr(2, 3, 7, 0, 1); attr(3, 4, 7, 3, 1);
     const tex = (mip) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b)); return t; };
     const ac = document.createElement('canvas'), k = ac.getContext('2d'); ac.width = 1536; ac.height = 512;
-    const g1 = k.createLinearGradient(0, 0, 512, 512); g1.addColorStop(0.1, '#20E68A'); g1.addColorStop(0.9, '#41CC5D');
-    k.fillStyle = g1; k.beginPath(); k.arc(256, 256, 196, 0, 7); k.fill(); k.fillStyle = '#fff'; k.fillRect(231, 225, 56, 56); k.fillStyle = '#000'; k.fillRect(287, 225, 56, 56);
+    k.fillStyle = '#00EF8B'; k.beginPath(); k.arc(256, 256, 205, 0, 7); k.fill(); k.save(); k.translate(51, 51); k.scale(4.1, 4.1); k.fillStyle = '#fff'; k.fill(new Path2D('M71.94 42.18H57.82V56.3H71.94V42.18Z M43.71 61.59C43.71 64.5 41.3 66.89 38.41 66.89C35.5 66.89 33.11 64.5 33.11 61.59C33.11 58.68 35.5 56.29 38.41 56.29H43.71V42.18H38.41C27.7 42.18 19 50.88 19 61.59C19 72.3 27.7 81 38.41 81C49.1 81 57.82 72.3 57.82 61.59V56.29H43.71V61.59Z M63.12 35.12H79V21H63.12C52.4 21 43.71 29.7 43.71 40.41V42.18H57.82V40.41C57.82 37.5 60.2 35.12 63.12 35.12Z')); k.restore();
     k.save(); k.translate(512, 0); k.scale(512 / 900, 512 / 900);
     const g2 = k.createRadialGradient(480, 480, 60, 450, 480, 400); g2.addColorStop(0, '#A6E000'); g2.addColorStop(0.75, '#BDF000'); g2.addColorStop(1, '#F4FF3A');
     k.fillStyle = g2; k.beginPath(); k.moveTo(460, 118); k.bezierCurveTo(545, 118, 520, 185, 580, 225); k.bezierCurveTo(700, 280, 778, 420, 778, 560); k.bezierCurveTo(778, 730, 620, 792, 440, 792); k.bezierCurveTo(230, 792, 112, 670, 112, 480); k.bezierCurveTo(112, 330, 210, 230, 330, 200); k.bezierCurveTo(390, 180, 390, 118, 460, 118); k.fill();
@@ -259,7 +258,7 @@ class Outblock {
       gl.uniform2fv(pc.u('C'), C); gl.uniform2f(pc.u('S'), 2 * Q / W, 2 * Q / H); gl.uniform1f(pc.u('T'), t); gl.uniform1f(pc.u('E'), E); gl.uniform1f(pc.u('G'), blast); gl.uniform2f(pc.u('D'), sx, sy); gl.uniform3fv(pc.u('N'), hue); gl.uniform2f(pc.u('Z'), w, h);
       gl.uniform1f(pc.u('K'), 0); gl.uniform1i(pc.u('A'), 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, T2); gl.activeTexture(gl.TEXTURE0);
       gl.bindVertexArray(cubes); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, 125);
-      gl.uniform1f(pc.u('K'), 2); gl.uniform2f(pc.u('S'), 2 * M0 * 0.104 / W, 2 * M0 * 0.104 / H); gl.uniform2f(pc.u('V'), (1 - floorY / H * 2 + 0.12) * (1 - home) - 1.15 * home, 0); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, 60);
+      gl.uniform1f(pc.u('K'), 2); gl.uniform2f(pc.u('S'), 2 * M0 * 0.104 / W, 2 * M0 * 0.104 / H); gl.uniform2f(pc.u('V'), (1 - floorY / H * 2 + 0.12) * (1 - home) - 1.15 * home, 0); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, 11);
       if (gone < 0.98) spots.forEach(([X, Yy, h], i) => {
         const on = this.links.current.children[i].matches(':hover, :focus-visible'); spin[i] += ((on ? 1 : 0) - spin[i]) * 0.1; turnBy[i] += spin[i] * 0.07;
         const ay = -0.5 + Math.sin(t * 0.5 + i * 1.9) * 0.34 + turnBy[i] + px * 0.7, ax = 0.32 + Math.sin(t * 0.4 + i) * 0.1, ca = Math.cos(ay), sa = Math.sin(ay), cb = Math.cos(ax), sb = Math.sin(ax), hx = X + sx * W * (1 + i * 0.12), hy = Yy - 0.15 * sx * W * (1 + i * 0.12) + Math.sin(t * 0.9 + i * 2.1) * 7, hs = h * (1 + spin[i] * 0.16) / 0.62;
