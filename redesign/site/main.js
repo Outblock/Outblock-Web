@@ -158,12 +158,12 @@ class Outblock {
     this.crewDraw = (t, still) => {
       const r = el.getBoundingClientRect(), vh = window.innerHeight; if (r.bottom < -60 || r.top > vh + 60) return;
       const d = Math.min(window.devicePixelRatio || 1, 1.75), W = r.width, Hh = r.height, cw = Math.round(W * d), ch = Math.round(Hh * d); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-      const row = figs[3].offsetTop === figs[0].offsetTop, C = [];
+      const C = [];
       gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.SCISSOR_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(u('T'), t);
       figs.forEach((e, i) => {
-        const mid = e.offsetLeft + e.offsetWidth / 2, sl = row ? -0.15 * (mid - W / 2) : 0, b = boxes[i]; e.style.translate = `0 ${sl.toFixed(1)}px`;
-        const x = e.offsetLeft + b.offsetLeft + b.offsetWidth / 2, y = e.offsetTop + b.offsetTop + b.offsetHeight / 2 + sl, top = (r.top + y) / vh, want = still || vh >= 1700 ? 1 : Math.max(0, Math.min(1, (1.02 - top - (row ? i * 0.05 : 0)) / 0.27));
-        build[i] += (want - build[i]) * (still ? 1 : 0.1); spin[i] += (goal[i] - spin[i]) * 0.07; zap[i] *= 0.93; C.push([x, y, b.offsetWidth]);
+        const b = boxes[i], q0 = b.getBoundingClientRect(), qf = e.getBoundingClientRect();
+        const x = q0.left - r.left + q0.width / 2, y = q0.top - r.top + q0.height / 2, top = (r.top + y) / vh, want = still || vh >= 1700 ? 1 : Math.max(0, Math.min(1, (1.07 - top - (i ? (i - 1) * 0.03 : 0)) / 0.2));
+        build[i] += (want - build[i]) * (still ? 1 : 0.1); spin[i] += (goal[i] - spin[i]) * 0.07; zap[i] *= 0.93; C.push([x, y, b.offsetWidth, qf.bottom - r.top]);
         if (!i) { b.style.scale = 0.4 + 0.6 * build[0]; b.style.opacity = build[0]; return; }
         const half = b.offsetWidth * 0.86, S = Math.round(half * 2 * d); gl.viewport(Math.round((x - half) * d), Math.round((Hh - y - half) * d), S, S); gl.scissor(Math.round((x - half) * d), Math.round((Hh - y - half) * d), S, S);
         const ay = (still ? -0.45 : Math.sin(t * 0.7 + i * 1.4) * 0.62 + (this.mx || 0) * 0.6) + spin[i] + (1 - build[i]) * 5.5, ax = 0.16 + (still ? 0 : Math.sin(t * 0.5 + i) * 0.12), a = Math.cos(ay), q = Math.sin(ay), k = Math.cos(ax), m = Math.sin(ax);
@@ -172,10 +172,9 @@ class Outblock {
       });
       const tick = Math.floor(t * 15); if (tick === last) return; last = tick;
       arcs.forEach((p, i) => {
-        if (!row) { p.setAttribute('d', ''); return; }
-        const A = C[i], Z = C[i + 1], g = 0.36, x0 = A[0] + A[2] * g, x1 = Z[0] - Z[2] * g, y0 = A[1] - 0.15 * A[2] * g, y1 = Z[1] + 0.15 * Z[2] * g, k = 9; let D = `M${x0} ${y0}`;
-        for (let j = 1; j < k; j++) { const f = j / k; D += `L${(x0 + (x1 - x0) * f).toFixed(1)} ${(y0 + (y1 - y0) * f + (Math.random() - 0.5) * 34 * Math.sin(f * Math.PI)).toFixed(1)}`; }
-        p.setAttribute('d', D + `L${x1} ${y1}`); p.style.stroke = 'var(--neon)'; p.style.strokeWidth = 2.2; p.style.filter = 'drop-shadow(0 0 7px var(--neon))'; p.style.opacity = Math.min(build[i], build[i + 1]) ** 4 * (Math.random() > 0.12 ? 0.95 : 0.25);
+        const Z = C[i + 1], k = 10, x0 = C[0][0] + (i - 1) * 16, y0 = C[0][3] + 6, x1 = Z[0], y1 = Z[1] - Z[2] * 0.6; let D = `M${x0} ${y0}`;
+        for (let j = 1; j < k; j++) { const f = j / k; const n = (Math.random() - 0.5) * 22 * Math.sin(f * Math.PI), w = f * f * (3 - 2 * f); D += `L${(x0 + (x1 - x0) * f + (i === 1 ? n : n * 0.3)).toFixed(1)} ${(y0 + (y1 - y0) * (i === 1 ? f : w) + n * 0.8).toFixed(1)}`; }
+        p.setAttribute('d', D + `L${x1} ${y1}`); const hue = ['#FF8A5B', '#A9B4FF', '#6FA8FF'][i]; p.style.stroke = hue; p.style.strokeWidth = 2.2; p.style.filter = `drop-shadow(0 0 7px ${hue})`; p.style.opacity = Math.min(build[0], build[i + 1]) ** 4 * (Math.random() > 0.12 ? 0.95 : 0.25);
       });
     };
   }
