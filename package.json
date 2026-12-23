@@ -25,7 +25,8 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build",
+    "build:old": "PUBLIC_URL=/old react-scripts build",
+    "build": "npm run build:old && rm -rf build-old && mv build build-old && cp -R redesign/site build && mv build-old build/old",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

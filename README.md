@@ -1,3 +1,9 @@
+# outblock.io
+
+- `redesign/site/`: the live site, plain HTML, CSS and WebGL. No build step.
+- `src/`, `public/`: the original React site, served at `/old`.
+- `npm run build` puts both in `build/`. Pushing to `main` deploys it to Firebase Hosting.
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
