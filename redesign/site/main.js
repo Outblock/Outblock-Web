@@ -10,7 +10,6 @@ void main(){
  if(K>1.5){ float z=-7.+s.x*8.2, q=7.-z; vec2 h=vec2(mix(.22,1.,s.y),mix(V.x,1.15,fract(s.z+T*(.006+.012*s.w))));
   M=rot(s.wyz-.5+.01,T*(.15+s.x*.3)+s.y*9.); e=.12+.3*s.w; wp=M*(p*(.035+.075*s.w*s.w)); wp.z+=z;
   gl_Position=vec4(h*q+wp.xy*7.*S,(q*21.-40.)/19.,q); return; }
- if(K>.5){ M=R; e=.8; wp=M*(p*.62); float q=7.-wp.z; gl_Position=vec4(C*q+wp.xy*7.*S,(q*21.-40.)/19.,q); return; }
  vec3 d=normalize(vec3(.55,.75,.6));
  float score=dot(o,d)/1.55*.5+.5+(s.x-.5)*.34, a=1.12-E*1.05;
  e=E<.01?0.:smoothstep(a,a+.32,score);
@@ -23,7 +22,7 @@ void main(){
 const FC = `#version 300 es
 precision highp float;
 in vec3 lp, wp; flat in vec3 ln; flat in mat3 M; flat in float e;
-uniform sampler2D X; uniform vec2 Z, D; uniform vec3 N; uniform sampler2D A; uniform float K, I; out vec4 O;
+uniform sampler2D X; uniform vec2 Z, D; uniform vec3 N; out vec4 O;
 vec3 txt(vec2 u){ vec3 t=texture(X,u-D).rgb; return N*t.r+vec3(.96,.98,.95)*(t.g+t.b*.75); }
 void main(){
  vec3 bev=sign(lp)*pow(abs(lp),vec3(14.))*(1.-abs(ln));
@@ -35,8 +34,6 @@ void main(){
  float s1=smoothstep(.35,1.,dot(r,normalize(vec3(.25,.85,.45)))), s2=smoothstep(.86,.97,dot(r,normalize(vec3(-.75,.1,.6))));
  vec3 c=vec3(.016,.019,.018)+g*.95+vec3(.75,.85,.82)*(s1*.16+s2*.22+fr*.16);
  c+=N*(line*(.07+e*1.05)+e*(.05+.16*exp(-d*4.)));
- if(K>.5&&K<1.5){ vec2 w=abs(ln.z)>.5?vec2(lp.x*ln.z,lp.y):abs(ln.x)>.5?vec2(-lp.z*ln.x,lp.y):vec2(lp.x,-lp.z*ln.y);
-  vec4 a=texture(A,vec2((clamp(w*.56+.5,.01,.99).x+I)/3.,clamp(w.y*.56+.5,.01,.99))); c=mix(c,a.rgb/max(a.a,.01),a.a*(.55+.45*max(dot(n,v),0.))); }
  O=vec4(c,1.);
 }`;
 const VQ = `#version 300 es
@@ -46,11 +43,10 @@ precision highp float; in vec2 u; uniform sampler2D X; uniform vec3 N; uniform v
 void main(){ vec3 t=texture(X,u-D).rgb, g=texture(X,u-D-J).rgb; vec2 d=(u*2.-1.-C)*vec2(Z.x/Z.y,1.);
  O=vec4(vec3(.0275,.0314,.0314)+N*.05*exp(-dot(d,d)*1.6)+N*t.r+vec3(.96,.98,.95)*(t.g+t.b*.75)+(1.-t.g)*(N*g.g*.8+vec3(.9)*g.r*.5*(1.-t.r)),1.); }`;
 const FP = `#version 300 es
-precision highp float; in vec2 u; uniform sampler2D X; uniform float T,B,F,Y; uniform vec3 P; out vec4 O;
+precision highp float; in vec2 u; uniform sampler2D X; uniform float T,B,F; uniform vec3 P; out vec4 O;
 const vec3 base=vec3(.0275,.0314,.0314);
 vec3 pal(float x){ return x<.3?P:x<.45?vec3(1,.17,.84):x<.6?vec3(.1,.89,1):x<.7?vec3(1,.9,0):x<.85?vec3(.95):vec3(-.6); }
 float h(vec2 p){ p=fract(p*vec2(.1031,.1137)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.3); }
-float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 vec3 at(vec2 q,float a,float l){ return vec3(textureLod(X,q+vec2(a,0),l).r,textureLod(X,q,l).g,textureLod(X,q-vec2(a,0),l).b); }
 vec3 glow(vec2 q){ vec3 g=vec3(0); for(int i=2;i<7;i++){ float l=float(i); vec2 t=exp2(l)/vec2(textureSize(X,0))*.75;
   g+=(textureLod(X,q+t,l).rgb+textureLod(X,q-t,l).rgb+textureLod(X,q+vec2(t.x,-t.y),l).rgb+textureLod(X,q+vec2(-t.x,t.y),l).rgb)*.25; } return max(g/5.-base,0.); }
@@ -59,11 +55,6 @@ void main(){ vec2 q=u; float k=floor(T*13.), rows=mix(9.,46.,h(vec2(k,3.))), y=f
  vec2 cell=floor(q*vec2(16.,10.)); if(B>.02&&h(cell+k)>1.-.1*B) q=(floor(q*vec2(150.,84.))+.5)/vec2(150.,84.);
  float a=.0006+B*(.002+hit*.011);
  vec3 c=at(q,a,0.)+glow(q)*.85;
- if(F>.01&&u.y<Y){ float d=(Y-u.y)/Y, w=ns(vec2(u.x*9.,(1.-d)*34./(d+.35)+T*.35))-.5, v=ns(vec2(u.x*46.,d*120.-T*.5))-.5;
-  vec2 m=vec2(q.x+(w*.030+v*.006)*(.25+d),Y+(Y-u.y)*1.25+w*.05*(.2+d));
-  float puddle=.55+.45*smoothstep(.3,.62,ns(vec2(u.x*5.+3.,d*3.2)));
-  vec3 s=max(at(m,a+.0012,1.+d*3.6)-base,0.)*.62+glow(m)*.9;
-  c+=s*puddle*exp(-d*1.15)*F*smoothstep(0.,.05,d); }
  float st=mix(.3,1.,F), as=float(textureSize(X,0).x)/float(textureSize(X,0).y);
  for(int i=0;i<13;i++){ float n=float(i), tk=floor(T*(5.+mod(n,5.)*2.6)+n*.37); vec2 id=vec2(n*3.1+1.7,mod(tk,997.)*1.9+n);
   if(h(id+9.)>.62) continue;
@@ -72,13 +63,11 @@ void main(){ vec2 q=u; float k=floor(T*13.), rows=mix(9.,46.,h(vec2(k,3.))), y=f
  float ln=h(vec2(floor(gl_FragCoord.y/2.),floor(T*18.))); c+=vec3(.9,1.,.92)*step(.965,ln)*.028*st;
  c+=(h(gl_FragCoord.xy+fract(T)*61.)-.5)*.04; c*=1.-.035*step(.5,fract(gl_FragCoord.y/4.));
  O=vec4(mix(base,c,smoothstep(0.,mix(.16,.05,F),u.y)),1.); }`;
-const BM = ['M0 0H196C254 0 294 37 294 91C294 146 254 181 196 181H59V370H0V0ZM59 59H194C219 59 234 72 234 92C234 102 232 110 227 116L136.5 181 59 134.45Z', 'M0 99 136.5 181 227 116C241 123 262 139 276.5 149C299 164 315 177 325 202C343.5 251 332 311.5 289.5 345C264.5 364.5 238 370 198 370L198 308C200 307 214 308 218 308C228.3 307.6 239 304.7 247.6 298.8C271.2 282.7 280.2 247.1 264.7 222.5C258.5 212.6 248.1 206.7 238.5 200.7C234.9 198.4 231.4 195.5 227.5 194L136.5 259 0 177Z'];
-const GLOW = [[0, 0.94, 0.55], [0.83, 1, 0.12], [1, 0.29, 0.2]];
 const WORDS = [['CRYPTO', '#3FFF00'], ['DANCING', '#FF2BD6'], ['TAXED', '#FFE600'], ['WEIRD', '#19E3FF']];
 class Outblock {
   constructor(props) {
     this.props = props;
-    this.w = 0; ['hit', 'links', 'story', 'stage', 'say', 'team'].forEach((k) => { this[k] = { current: null }; }); this.p = 0; this.vel = 0;
+    this.w = 0; ['hit', 'story', 'stage', 'say', 'team'].forEach((k) => { this[k] = { current: null }; }); this.p = 0; this.vel = 0;
     this.canvasRef = { current: null }; this.crew = { current: null };
     this.kick = 0;
   }
@@ -169,23 +158,20 @@ class Outblock {
     const cv = this.canvasRef.current, gl = cv && cv.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
     const tc = document.createElement('canvas'), x = tc.getContext('2d');
     if (!gl) { const c2 = cv && cv.getContext('2d'); this.flat = c2; }
-    let W, H, cx, cy, rad, spots = [], floorY = 0;
+    let W, H, cx, cy, rad;
     const text = () => {
       if (!W || !H) return;
       const wide = W > 760, pad = Math.min(48, Math.max(20, W * 0.034)), D = tc.width / W, M = Math.min(W, 1700);
       x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, tc.width, tc.height);
       x.font = '100px "Bungee Inline"';
-      const full = Math.min(W * (wide ? 0.7 : 0.89), 1240), F = 100 * full / x.measureText('OUTBLOCK').width, dy = wide ? (H - M * 0.6) / 2 - H * 0.055 : Math.max(0, H - 640) * 0.3, base = (wide ? M * 0.405 : 250) + dy;
+      const full = Math.min(W * (wide ? 0.675 : 0.89), 1200), F = 100 * full / x.measureText('OUTBLOCK').width, dy = wide ? (H - M * 0.6) / 2 + M * 0.008 : Math.max(0, H - 560) * 0.42, base = (wide ? M * 0.41 : 250) + dy;
       const [word, neon] = WORDS[this.w], f = this.flat;
       x.setTransform(D, -0.15 * D, 0, D, 0, 0);
       x.font = '100px "Bungee Outline"';
       const ww = x.measureText(word).width / 100, G = Math.min(F * 1.36, full * 0.93 / ww), in1 = pad + F * 0.32;
       x.fillStyle = f ? neon : '#f00'; x.font = `${G}px "Bungee Outline", Impact`; x.fillText(word, in1, base - F * 0.66);
       x.fillStyle = f ? '#fff' : '#0f0'; x.font = `${F}px "Bungee Inline", Impact`; x.fillText('OUTBLOCK', pad, base);
-      cx = wide ? W * 0.8 : W * 0.6; cy = wide ? M * 0.262 + dy : base + 108; rad = wide ? M * 0.112 : 80;
-      const half = wide ? M * 0.034 : 31; floorY = wide ? Math.min(H * 0.8, base + M * 0.13) : Math.min(H * 0.86, base + 385);
-      spots = [0.155, 0.335, 0.515].map((k, i) => { const X = wide ? W * k : W * (0.2 + i * 0.3); return [X, (wide ? base + M * 0.088 : base + 318) - 0.15 * X, half]; });
-      [...this.links.current.children].forEach((e, i) => { const [X, Yy, h] = spots[i]; e.style.left = `${X - h * 1.35}px`; e.style.top = `${Yy - h * 1.35}px`; e.style.width = e.style.height = `${h * 2.7}px`; });
+      cx = wide ? W * 0.82 : W * 0.58; cy = wide ? M * 0.268 + dy : base + 128; rad = wide ? M * 0.116 : 92;
       const b = this.hit.current; if (b) { b.style.left = `${cx - rad * 1.5}px`; b.style.top = `${cy - rad * 1.5}px`; b.style.width = b.style.height = `${rad * 3}px`; }
       if (!f) { gl.bindTexture(gl.TEXTURE_2D, T0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc); }
     };
@@ -222,21 +208,12 @@ class Outblock {
     for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) for (let k = -2; k < 3; k++) inst.push(i * 0.4, j * 0.4, k * 0.4, rnd(), rnd(), rnd(), rnd());
     const cubes = gl.createVertexArray(); gl.bindVertexArray(cubes); buf(box); attr(0, 3, 6, 0, 0); attr(1, 3, 6, 3, 0); buf(inst); attr(2, 3, 7, 0, 1); attr(3, 4, 7, 3, 1);
     const tex = (mip) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b)); return t; };
-    const ac = document.createElement('canvas'), k = ac.getContext('2d'); ac.width = 1536; ac.height = 512;
-    k.fillStyle = '#00EF8B'; k.beginPath(); k.arc(256, 256, 205, 0, 7); k.fill(); k.save(); k.translate(51, 51); k.scale(4.1, 4.1); k.fillStyle = '#fff'; k.fill(new Path2D('M71.94 42.18H57.82V56.3H71.94V42.18Z M43.71 61.59C43.71 64.5 41.3 66.89 38.41 66.89C35.5 66.89 33.11 64.5 33.11 61.59C33.11 58.68 35.5 56.29 38.41 56.29H43.71V42.18H38.41C27.7 42.18 19 50.88 19 61.59C19 72.3 27.7 81 38.41 81C49.1 81 57.82 72.3 57.82 61.59V56.29H43.71V61.59Z M63.12 35.12H79V21H63.12C52.4 21 43.71 29.7 43.71 40.41V42.18H57.82V40.41C57.82 37.5 60.2 35.12 63.12 35.12Z')); k.restore();
-    k.save(); k.translate(512, 0); k.scale(512 / 900, 512 / 900);
-    const g2 = k.createRadialGradient(480, 480, 60, 450, 480, 400); g2.addColorStop(0, '#A6E000'); g2.addColorStop(0.75, '#BDF000'); g2.addColorStop(1, '#F4FF3A');
-    k.fillStyle = g2; k.beginPath(); k.moveTo(460, 118); k.bezierCurveTo(545, 118, 520, 185, 580, 225); k.bezierCurveTo(700, 280, 778, 420, 778, 560); k.bezierCurveTo(778, 730, 620, 792, 440, 792); k.bezierCurveTo(230, 792, 112, 670, 112, 480); k.bezierCurveTo(112, 330, 210, 230, 330, 200); k.bezierCurveTo(390, 180, 390, 118, 460, 118); k.fill();
-    k.fillStyle = '#000'; [[469, 414, 40, 79], [616, 466, 40, 79]].forEach(([a, b, c, d]) => { k.beginPath(); k.ellipse(a, b, c, d, 0.18, 0, 7); k.fill(); });
-    k.strokeStyle = '#fff'; k.lineWidth = 13; k.lineCap = 'round'; k.beginPath(); k.moveTo(317, 471); k.lineTo(375, 488); k.moveTo(661, 549); k.lineTo(713, 561); k.stroke(); k.restore();
-    k.save(); k.translate(1024 + 90, 73); k.scale(0.99, 0.99); k.fillStyle = '#F7F6F3'; k.fill(new Path2D(BM[0]), 'evenodd'); k.fillStyle = '#ED5945'; k.strokeStyle = '#0b0d0c'; k.lineWidth = 6; const rb = new Path2D(BM[1]); k.stroke(rb); k.fill(rb); k.restore();
-    const T2 = tex(true); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ac); gl.generateMipmap(gl.TEXTURE_2D);
     T0 = tex(false); T1 = tex(true); rc = gl.createRenderbuffer(); rd = gl.createRenderbuffer();
     type();
     const f0 = gl.createFramebuffer(), f1 = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, f0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rc); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rd);
     gl.bindFramebuffer(gl.FRAMEBUFFER, f1); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, T1, 0);
-    const spin = [0, 0, 0], turnBy = [0, 0, 0]; let turn = 0, hue = [0.25, 1, 0], E = this.val().esc, px = 0, py = 0, seen = true; const t0 = performance.now();
+    let turn = 0, hue = [0.25, 1, 0], E = this.val().esc, px = 0, py = 0, seen = true; const t0 = performance.now();
     const draw = (t, still) => {
       if (!W || !H) return;
       const v = this.val(), c = [1, 3, 5].map((i) => parseInt(v.neon.slice(i, i + 2), 16) / 255);
@@ -256,25 +233,19 @@ class Outblock {
       gl.useProgram(pb.P); gl.uniform3fv(pb.u('N'), hue); gl.uniform2fv(pb.u('C'), C); gl.uniform2f(pb.u('D'), sx, sy); { const n = Math.floor(t * 11), j = (k) => { const v = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }, kick = j(1) > 0.8 ? 2.6 : 1; gl.uniform2f(pb.u('J'), (-0.0036 + (j(2) - 0.5) * 0.0022) * kick, (0.0052 + (j(3) - 0.5) * 0.003) * kick); } gl.uniform2f(pb.u('Z'), w, h); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.useProgram(pc.P); gl.uniformMatrix3fv(pc.u('R'), false, [a, e * b, -d * b, 0, d, e, b, -e * a, d * a]);
       gl.uniform2fv(pc.u('C'), C); gl.uniform2f(pc.u('S'), 2 * Q / W, 2 * Q / H); gl.uniform1f(pc.u('T'), t); gl.uniform1f(pc.u('E'), E); gl.uniform1f(pc.u('G'), blast); gl.uniform2f(pc.u('D'), sx, sy); gl.uniform3fv(pc.u('N'), hue); gl.uniform2f(pc.u('Z'), w, h);
-      gl.uniform1f(pc.u('K'), 0); gl.uniform1i(pc.u('A'), 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, T2); gl.activeTexture(gl.TEXTURE0);
+      gl.uniform1f(pc.u('K'), 0); 
       gl.bindVertexArray(cubes); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, 125);
-      gl.uniform1f(pc.u('K'), 2); gl.uniform2f(pc.u('S'), 2 * M0 * 0.104 / W, 2 * M0 * 0.104 / H); gl.uniform2f(pc.u('V'), (1 - floorY / H * 2 + 0.12) * (1 - home) - 1.15 * home, 0); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, 11);
-      if (gone < 0.98) spots.forEach(([X, Yy, h], i) => {
-        const on = this.links.current.children[i].matches(':hover, :focus-visible'); spin[i] += ((on ? 1 : 0) - spin[i]) * 0.1; turnBy[i] += spin[i] * 0.07;
-        const ay = -0.5 + Math.sin(t * 0.5 + i * 1.9) * 0.34 + turnBy[i] + px * 0.7, ax = 0.32 + Math.sin(t * 0.4 + i) * 0.1, ca = Math.cos(ay), sa = Math.sin(ay), cb = Math.cos(ax), sb = Math.sin(ax), hx = X + sx * W * (1 + i * 0.12), hy = Yy - 0.15 * sx * W * (1 + i * 0.12) + Math.sin(t * 0.9 + i * 2.1) * 7, hs = h * (1 + spin[i] * 0.16) / 0.62;
-        gl.uniform1f(pc.u('K'), 1); gl.uniform1f(pc.u('I'), i); gl.uniform3fv(pc.u('N'), GLOW[i]); gl.uniformMatrix3fv(pc.u('R'), false, [ca, sb * sa, -cb * sa, 0, cb, sb, sa, -sb * ca, cb * ca]);
-        gl.uniform2f(pc.u('C'), hx / W * 2 - 1, 1 - hy / H * 2); gl.uniform2f(pc.u('S'), 2 * hs / W, 2 * hs / H); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, 1);
-      });
+      gl.uniform1f(pc.u('K'), 2); gl.uniform2f(pc.u('S'), 2 * M0 * 0.104 / W, 2 * M0 * 0.104 / H); gl.uniform2f(pc.u('V'), -1.15, 0); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, 11);
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, f0); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, f1); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.DEPTH_TEST); gl.bindTexture(gl.TEXTURE_2D, T1); gl.generateMipmap(gl.TEXTURE_2D);
-      gl.useProgram(pp.P); gl.uniform1f(pp.u('T'), t); gl.uniform1f(pp.u('B'), B); gl.uniform1f(pp.u('F'), 1 - home); gl.uniform3fv(pp.u('P'), hue); gl.uniform1f(pp.u('Y'), 1 - floorY / H); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.useProgram(pp.P); gl.uniform1f(pp.u('T'), t); gl.uniform1f(pp.u('B'), B); gl.uniform1f(pp.u('F'), 1 - home); gl.uniform3fv(pp.u('P'), hue); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     this.frame = () => {
       if (this.dead) return;
       if (this.mq.matches) { this.p = 0; draw(1.4, true); this.orbit(0); return; }
       const t = (performance.now() - t0) / 1000;
       this.scroll(t);
-      const b = this.hit.current; if (b) b.style.visibility = this.links.current.style.visibility = this.p > 0.04 ? 'hidden' : 'visible';
+      const b = this.hit.current; if (b) b.style.visibility = this.p > 0.04 ? 'hidden' : 'visible';
       if (seen) draw(t, false);
       this.raf = requestAnimationFrame(this.frame);
     };
@@ -284,7 +255,7 @@ class Outblock {
   }
   renderVals() {
     return {
-      canvasRef: this.canvasRef, hit: this.hit, links: this.links, story: this.story, stage: this.stage, say: this.say, team: this.team, crew: this.crew,
+      canvasRef: this.canvasRef, hit: this.hit, story: this.story, stage: this.stage, say: this.say, team: this.team, crew: this.crew,
       over: () => { this.hot = true; this.wake(); }, out: () => { this.hot = false; this.wake(); },
       fire: () => { this.kick = 1.2; this.burst = !this.mq.matches; this.next(); clearTimeout(this.tm); this.tm = setTimeout(() => { this.burst = false; }, 1100); this.wake(); }
     };
